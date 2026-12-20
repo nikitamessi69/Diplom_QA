@@ -1,0 +1,31 @@
+name: api-tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"   # weekly: catches changes in the public API
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Tests marked `auth` run only when the DOG_API_KEY repository secret is set; otherwise they are skipped.
+      - name: Run tests
+        env:
+          DOG_API_KEY: ${{ secrets.DOG_API_KEY }}
+        run: pytest -v --html=reports/report.html --self-contained-html
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-report
+          path: reports/
+          retention-days: 14
