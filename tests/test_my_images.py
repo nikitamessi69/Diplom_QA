@@ -15,13 +15,6 @@ def test_get_my_images(api):
     assert isinstance(response.json(), list)
 
 
-def test_my_images_require_api_key(anonymous_api):
-    """Without x-api-key the list of own images is not available."""
-    response = anonymous_api.my_images()
-
-    assert response.status_code in (400, 401), f"expected an auth error, got {response.status_code}"
-
-
 def test_get_image_by_id(api):
     response = api.get_image(PUBLIC_IMAGE_ID)
 

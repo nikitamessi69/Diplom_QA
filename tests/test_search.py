@@ -26,9 +26,10 @@ def test_search_filters_by_image_format(anonymous_api, mime_type, extensions):
     assert not wrong, f"images that are not {mime_type}: {wrong}"
 
 
-def test_search_with_has_breeds_returns_breed_data(anonymous_api):
-    """has_breeds=1 returns only images with at least one breed attached."""
-    response = anonymous_api.search_images(has_breeds=1, limit=5)
+@pytest.mark.auth
+def test_search_with_has_breeds_returns_breed_data(api):
+    """has_breeds=1 returns only images with breed data (the API includes breed data only for requests with a key)."""
+    response = api.search_images(has_breeds=1, limit=5)
 
     assert response.status_code == 200, response.text
     without_breeds = [image["id"] for image in response.json() if not image.get("breeds")]
